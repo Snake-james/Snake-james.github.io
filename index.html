@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>我的导航</title>
-<meta name="claude:search" content="个人导航页，星空和山峦夜景背景，顶部按工作、AI、学习、个人工具、日常切换分区，工作里的银行图标点开后显示各家银行，中间是可切换百度、Bing、Google 和站内的搜索框，下面是毛玻璃图标格子。可编辑添加或删除网站，并导出新版网页。类似浏览器起始页、书签导航站。">
+<meta name="claude:search" content="个人导航页，星空和山峦夜景背景，顶部按工作、AI、学习、个人工具、日常网站切换分区，工作里的银行图标点开后显示各家银行，中间是可切换百度、Bing、Google 和站内的搜索框，下面是毛玻璃图标格子。可编辑添加或删除网站，并导出新版网页。类似浏览器起始页、书签导航站。">
 <style id="css">
 /* VOICE everyday start page, quiet and atmospheric
    IDEA a night window: stars over layered mountains, the links float like frosted glass panes
@@ -116,12 +116,12 @@ dialog .row{display:flex;justify-content:flex-end;gap:10px;margin-top:6px}
 {"id": "ai", "name": "AI", "links": [{"n": "Claude", "u": "https://claude.ai", "i": "icons/claude.ai.png", "c": "#d97757"}, {"n": "ChatGPT", "u": "https://chatgpt.com", "i": "icons/chatgpt.com.png", "c": "#10a37f"}, {"n": "Grok", "u": "https://grok.com", "i": "icons/grok.com.png", "c": "#222"}, {"n": "Muse", "u": "https://www.meta.ai", "i": "icons/meta.ai.png", "c": "#0866ff"}, {"n": "Gemini", "u": "https://gemini.google.com", "i": "icons/gemini.google.com.png", "c": "#4b7bec"}, {"n": "DeepSeek", "u": "https://chat.deepseek.com", "i": "icons/chat.deepseek.com.png", "c": "#4d6bfe"}, {"n": "Gmail", "u": "https://mail.google.com", "i": "icons/mail.google.com.png", "c": "#ea4335"}, {"n": "YouTube", "u": "https://www.youtube.com", "i": "icons/youtube.com.png", "c": "#ff0000"}, {"n": "GitHub", "u": "https://github.com", "i": "icons/github.com.png", "c": "#24292f"}, {"n": "谷歌翻译", "u": "https://translate.google.com", "i": "icons/translate.google.com.png", "c": "#4285f4"}, {"n": "X", "u": "https://x.com", "i": "icons/x.com.png", "c": "#000"}]}, 
 {"id": "study", "name": "学习", "links": [{"n": "中国大学MOOC", "u": "https://www.icourse163.org", "i": "icons/icourse163.org.png", "c": "#2fa565"}, {"n": "学堂在线", "u": "https://www.xuetangx.com", "i": "icons/xuetangx.com.png", "c": "#2b6de0"}, {"n": "哔哩哔哩", "u": "https://www.bilibili.com", "i": "icons/bilibili.com.png", "c": "#fb7299"}, {"n": "中华会计网校", "u": "https://www.chinaacc.com", "i": "icons/chinaacc.com.png", "c": "#d9332b"}, {"n": "知乎", "u": "https://www.zhihu.com", "i": "icons/zhihu.com.png", "c": "#1772f6"}, {"n": "有道翻译", "u": "https://fanyi.youdao.com", "i": "icons/fanyi.youdao.com.png", "c": "#e93c3c"}]}, 
 {"id": "tools", "name": "个人工具", "links": [{"n": "PDF 合并", "u": "https://snake-james.github.io/pdf-merge/", "i": "icons/pdf-merge.png", "c": "#e5322d"}]}, 
-{"id": "daily", "name": "日常", "links": [{"n": "花云机场", "u": "https://api-flowercloud.com/clientarea.php", "c": "#e84393"}]}]}</script>
+{"id": "daily", "name": "日常网站", "links": [{"n": "花云机场", "u": "https://api-flowercloud.com/clientarea.php", "c": "#e84393"}]}]}</script>
 <script id="main">
 {
 const $=id=>document.getElementById(id);
 const SNAP={app:$('app').innerHTML,css:$('css').outerHTML,main:$('main').outerHTML};
-const KEY='mynav-v16';
+const KEY='mynav-v17';
 let D=JSON.parse($('data').textContent);
 try{const s=localStorage.getItem(KEY);if(s)D=JSON.parse(s)}catch(e){}
 let cur=D.tabs[0].id,fold=-1,eng=0,editing=false,dirty=false,hist=[];
