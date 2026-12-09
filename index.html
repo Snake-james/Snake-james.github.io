@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>我的导航</title>
-<meta name="claude:search" content="个人导航页，星空和山峦夜景背景，顶部按工作、银行、AI、学习切换分区，中间是可切换百度、Bing、Google 和站内的搜索框，下面是毛玻璃图标格子。可编辑添加或删除网站，并导出新版网页。类似浏览器起始页、书签导航站。">
+<meta name="claude:search" content="个人导航页，星空和山峦夜景背景，顶部按工作、AI、学习、个人工具切换分区，工作里的银行图标点开后显示各家银行，中间是可切换百度、Bing、Google 和站内的搜索框，下面是毛玻璃图标格子。可编辑添加或删除网站，并导出新版网页。类似浏览器起始页、书签导航站。">
 <style id="css">
 /* VOICE everyday start page, quiet and atmospheric
    IDEA a night window: stars over layered mountains, the links float like frosted glass panes
@@ -42,6 +42,15 @@ form.q svg{width:22px;height:22px}
 .ic{position:relative;width:36px;height:36px;border-radius:9px;display:grid;place-items:center;font-size:15px;font-weight:700;background:var(--c,#5aa2ff);color:#fff;overflow:hidden}
 .ic img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;border-radius:9px}
 .ic.ok{background:none;color:transparent}
+.ic.fold{background:rgba(255,255,255,.16);display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:3px;width:40px;height:40px;border-radius:10px}
+.ic.fold img{position:static;width:100%;height:100%;border-radius:3px;object-fit:contain}
+.crumb{width:min(960px,100%);margin:clamp(28px,5vh,48px) auto 0;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.crumb[hidden]{display:none}
+.crumb a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--edge);background:var(--glass);color:#fff;text-decoration:none;font-size:15px}
+.crumb a:hover{background:var(--glass2)}
+.crumb b{font-size:22px;font-weight:600}
+.crumb span{color:var(--mute);font-size:14px}
+.crumb:not([hidden])+.grid{margin-top:18px}
 .del{display:none;position:absolute;top:-8px;right:-8px;width:26px;height:26px;border-radius:50%;border:1px solid var(--edge);background:#2a2f55;color:#fff;cursor:pointer;line-height:1;place-items:center}
 .editing .del{display:grid}
 .add{border-style:dashed;color:var(--mute);font-weight:500}
@@ -87,6 +96,7 @@ dialog .row{display:flex;justify-content:flex-end;gap:10px;margin-top:6px}
 <div class="eng" id="eng"></div>
 <form class="q" id="qf"><input id="q" type="search" autocomplete="off" aria-label="搜索"><button aria-label="搜索"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21" stroke-linecap="round"/></svg></button></form>
 </div>
+<div class="crumb" id="crumb" hidden></div>
 <div class="grid" id="grid"></div>
 <footer>
 <div class="bar"><button class="fab" id="edit">编辑网站</button><button class="fab" id="undo" hidden>撤销</button><button class="fab" id="dl" hidden>下载新版网页</button></div>
@@ -102,45 +112,63 @@ dialog .row{display:flex;justify-content:flex-end;gap:10px;margin-top:6px}
 </form></dialog>
 </div>
 <script id="data" type="application/json">{"tabs": [
-{"id": "work", "name": "工作", "links": [{"n": "上海电子税务局", "u": "https://etax.shanghai.chinatax.gov.cn:8443/", "i": "icons/etax.chinatax.gov.cn.png", "c": "#c8262c"}, {"n": "统计云直报", "u": "https://tjy.stats.gov.cn/platform/page.html#/pc/internetLogin", "i": "icons/stats.gov.cn.png", "c": "#1a5fb4"}]}, 
-{"id": "bank", "name": "银行", "links": [{"n": "中信银行", "u": "https://corp.bank.ecitic.com/cotb/login.html", "i": "icons/citicbank.com.png", "c": "#c8102e"}, {"n": "众邦银行", "u": "https://entlink.z-bank.com/home", "i": "icons/z-bank.com.png", "c": "#1a8fd6"}, {"n": "平安银行", "u": "https://auth.orangebank.com.cn/cimp-ccs-pc/#/p/ebank-login", "i": "icons/bank.pingan.com.png", "c": "#f26b21"}, {"n": "浙商银行", "u": "https://corbank.czbank.com/CORPORBANK/logon.jsp", "i": "icons/czbank.com.png", "c": "#d71920"}, {"n": "光大银行", "u": "https://ebank.cebbank.com/", "i": "icons/cebbank.com.png", "c": "#6a2c91"}, {"n": "工商银行", "u": "https://corporbank.icbc.com.cn/icbc/normalbank/index.jsp", "i": "icons/icbc.com.cn.png", "c": "#c8102e"}, {"n": "农业银行", "u": "https://ebank.abchina.com.cn/CorporServCloud/logonRedirect/", "i": "icons/abchina.com.png", "c": "#0a8a6a"}, {"n": "中国银行", "u": "https://netc1.igtb.bankofchina.com/", "i": "icons/boc.cn.png", "c": "#b81c22"}, {"n": "建设银行", "u": "https://www.ccb.com/cn/jump/b2b_login/login_index.html", "i": "icons/ccb.com.png", "c": "#0a4ea2"}, {"n": "交通银行", "u": "https://ebank.bankcomm.cn/NEBS/directEntrance", "i": "icons/bankcomm.com.png", "c": "#1d3f8f"}, {"n": "邮储银行", "u": "https://corpebank.psbc.com/#/login", "i": "icons/psbc.com.png", "c": "#0a7a46"}]}, 
+{"id": "work", "name": "工作", "links": [{"n": "上海电子税务局", "u": "https://etax.shanghai.chinatax.gov.cn:8443/", "i": "icons/etax.chinatax.gov.cn.png", "c": "#c8262c"}, {"n": "统计云直报", "u": "https://tjy.stats.gov.cn/platform/page.html#/pc/internetLogin", "i": "icons/stats.gov.cn.png", "c": "#1a5fb4"}, {"n": "银行", "id": "bank", "f": [{"n": "中信银行", "u": "https://corp.bank.ecitic.com/cotb/login.html", "i": "icons/citicbank.com.png", "c": "#c8102e"}, {"n": "众邦银行", "u": "https://entlink.z-bank.com/home", "i": "icons/z-bank.com.png", "c": "#1a8fd6"}, {"n": "平安银行", "u": "https://auth.orangebank.com.cn/cimp-ccs-pc/#/p/ebank-login", "i": "icons/bank.pingan.com.png", "c": "#f26b21"}, {"n": "浙商银行", "u": "https://corbank.czbank.com/CORPORBANK/logon.jsp", "i": "icons/czbank.com.png", "c": "#d71920"}, {"n": "光大银行", "u": "https://ebank.cebbank.com/", "i": "icons/cebbank.com.png", "c": "#6a2c91"}, {"n": "工商银行", "u": "https://corporbank.icbc.com.cn/icbc/normalbank/index.jsp", "i": "icons/icbc.com.cn.png", "c": "#c8102e"}, {"n": "农业银行", "u": "https://ebank.abchina.com.cn/CorporServCloud/logonRedirect/", "i": "icons/abchina.com.png", "c": "#0a8a6a"}, {"n": "中国银行", "u": "https://netc1.igtb.bankofchina.com/", "i": "icons/boc.cn.png", "c": "#b81c22"}, {"n": "建设银行", "u": "https://www.ccb.com/cn/jump/b2b_login/login_index.html", "i": "icons/ccb.com.png", "c": "#0a4ea2"}, {"n": "交通银行", "u": "https://ebank.bankcomm.cn/NEBS/directEntrance", "i": "icons/bankcomm.com.png", "c": "#1d3f8f"}, {"n": "邮储银行", "u": "https://corpebank.psbc.com/#/login", "i": "icons/psbc.com.png", "c": "#0a7a46"}]}]}, 
 {"id": "ai", "name": "AI", "links": [{"n": "Claude", "u": "https://claude.ai", "i": "icons/claude.ai.png", "c": "#d97757"}, {"n": "ChatGPT", "u": "https://chatgpt.com", "i": "icons/chatgpt.com.png", "c": "#10a37f"}, {"n": "Grok", "u": "https://grok.com", "i": "icons/grok.com.png", "c": "#222"}, {"n": "Muse", "u": "https://www.meta.ai", "i": "icons/meta.ai.png", "c": "#0866ff"}, {"n": "Gemini", "u": "https://gemini.google.com", "i": "icons/gemini.google.com.png", "c": "#4b7bec"}, {"n": "DeepSeek", "u": "https://chat.deepseek.com", "i": "icons/chat.deepseek.com.png", "c": "#4d6bfe"}, {"n": "Gmail", "u": "https://mail.google.com", "i": "icons/mail.google.com.png", "c": "#ea4335"}, {"n": "YouTube", "u": "https://www.youtube.com", "i": "icons/youtube.com.png", "c": "#ff0000"}, {"n": "GitHub", "u": "https://github.com", "i": "icons/github.com.png", "c": "#24292f"}, {"n": "谷歌翻译", "u": "https://translate.google.com", "i": "icons/translate.google.com.png", "c": "#4285f4"}, {"n": "X", "u": "https://x.com", "i": "icons/x.com.png", "c": "#000"}]}, 
-{"id": "study", "name": "学习", "links": [{"n": "中国大学MOOC", "u": "https://www.icourse163.org", "i": "icons/icourse163.org.png", "c": "#2fa565"}, {"n": "学堂在线", "u": "https://www.xuetangx.com", "i": "icons/xuetangx.com.png", "c": "#2b6de0"}, {"n": "哔哩哔哩", "u": "https://www.bilibili.com", "i": "icons/bilibili.com.png", "c": "#fb7299"}, {"n": "中华会计网校", "u": "https://www.chinaacc.com", "i": "icons/chinaacc.com.png", "c": "#d9332b"}, {"n": "知乎", "u": "https://www.zhihu.com", "i": "icons/zhihu.com.png", "c": "#1772f6"}, {"n": "有道翻译", "u": "https://fanyi.youdao.com", "i": "icons/fanyi.youdao.com.png", "c": "#e93c3c"}]}]}</script>
+{"id": "study", "name": "学习", "links": [{"n": "中国大学MOOC", "u": "https://www.icourse163.org", "i": "icons/icourse163.org.png", "c": "#2fa565"}, {"n": "学堂在线", "u": "https://www.xuetangx.com", "i": "icons/xuetangx.com.png", "c": "#2b6de0"}, {"n": "哔哩哔哩", "u": "https://www.bilibili.com", "i": "icons/bilibili.com.png", "c": "#fb7299"}, {"n": "中华会计网校", "u": "https://www.chinaacc.com", "i": "icons/chinaacc.com.png", "c": "#d9332b"}, {"n": "知乎", "u": "https://www.zhihu.com", "i": "icons/zhihu.com.png", "c": "#1772f6"}, {"n": "有道翻译", "u": "https://fanyi.youdao.com", "i": "icons/fanyi.youdao.com.png", "c": "#e93c3c"}]}, 
+{"id": "tools", "name": "个人工具", "links": []}]}</script>
 <script id="main">
 {
 const $=id=>document.getElementById(id);
 const SNAP={app:$('app').innerHTML,css:$('css').outerHTML,main:$('main').outerHTML};
-const KEY='mynav-v9';
+const KEY='mynav-v10';
 let D=JSON.parse($('data').textContent);
 try{const s=localStorage.getItem(KEY);if(s)D=JSON.parse(s)}catch(e){}
-let cur=D.tabs[0].id,eng=0,editing=false,dirty=false,hist=[];
+let cur=D.tabs[0].id,fold=-1,eng=0,editing=false,dirty=false,hist=[];
 const ENG=[{n:'百度',u:'https://www.baidu.com/s?wd=',p:'百度一下...'},{n:'Bing',u:'https://www.bing.com/search?q=',p:'Bing 搜索...'},{n:'Google',u:'https://www.google.com/search?q=',p:'Google 搜索...'},{n:'站内',u:'',p:'搜索我收藏的网站...'}];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const origin=u=>{try{return new URL(u).origin}catch(e){return ''}};
 const safe=u=>/^https?:\/\//i.test(u)?u:'#';
+const tabOf=()=>D.tabs.find(t=>t.id===cur)||D.tabs[0];
+const folder=()=>{const t=tabOf(),l=t.links[fold];return fold>=0&&l&&l.f?l:null};
+const list=()=>{const f=folder();return f?f.f:tabOf().links};
+const flat=ls=>ls.flatMap(l=>l.f?flat(l.f):[l]);
+const icon=l=>esc(l.i||origin(l.u)+'/favicon.ico');
 
-function tile(l,ti,i){
+function tile(l,i,canDel){
+  const del=canDel?`<button class="del" data-i="${i}" aria-label="删除 ${esc(l.n)}">×</button>`:'';
+  if(l.f){
+    const mini=l.f.slice(0,4).map(x=>`<img src="${icon(x)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`).join('');
+    return `<a class="tile" href="#${esc(l.id)}" title="打开${esc(l.n)}"><i class="ic fold">${mini}</i><span>${esc(l.n)}</span>${del}</a>`;
+  }
   const o=origin(l.u);
-  return `<a class="tile" href="${esc(safe(l.u))}" target="_blank" rel="noopener" title="${esc(l.u)}"><i class="ic" style="--c:${esc(l.c||'#5aa2ff')}">${esc([...l.n][0]||'?')}${o?`<img src="${esc(l.i||o+'/favicon.ico')}" alt="" loading="lazy" onload="this.parentNode.classList.add('ok')" onerror="this.remove()">`:''}</i><span>${esc(l.n)}</span>${ti>=0?`<button class="del" data-t="${ti}" data-i="${i}" aria-label="删除 ${esc(l.n)}">×</button>`:''}</a>`;
+  return `<a class="tile" href="${esc(safe(l.u))}" target="_blank" rel="noopener" title="${esc(l.u)}"><i class="ic" style="--c:${esc(l.c||'#5aa2ff')}">${esc([...l.n][0]||'?')}${o?`<img src="${icon(l)}" alt="" loading="lazy" onload="this.parentNode.classList.add('ok')" onerror="this.remove()">`:''}</i><span>${esc(l.n)}</span>${del}</a>`;
 }
 function render(){
   $('nav').innerHTML=D.tabs.map(t=>`<a href="#${esc(t.id)}" class="${t.id===cur?'on':''}">${esc(t.name)}</a>`).join('');
   $('eng').innerHTML=ENG.map((e,i)=>`<button type="button" data-e="${i}" class="${i===eng?'on':''}">${e.n}</button>`).join('');
   $('q').placeholder=ENG[eng].p;
-  const q=$('q').value.trim().toLowerCase();
+  const q=$('q').value.trim().toLowerCase(),f=folder(),cr=$('crumb');
   let html='';
   if(eng===3&&q){
-    const hits=[];D.tabs.forEach(t=>t.links.forEach(l=>{if((l.n+' '+l.u).toLowerCase().includes(q))hits.push(l)}));
-    html=hits.length?hits.map(l=>tile(l,-1,0)).join(''):'<p class="empty">没有找到匹配的网站</p>';
+    cr.hidden=true;
+    const hits=flat(D.tabs.flatMap(t=>t.links)).filter(l=>(l.n+' '+l.u).toLowerCase().includes(q));
+    html=hits.length?hits.map(l=>tile(l,0,false)).join(''):'<p class="empty">没有找到匹配的网站</p>';
   }else{
-    const ti=D.tabs.findIndex(t=>t.id===cur),t=D.tabs[ti];
-    html=t.links.map((l,i)=>tile(l,ti,i)).join('');
+    cr.hidden=!f;
+    if(f)cr.innerHTML=`<a href="#${esc(tabOf().id)}">‹ 返回${esc(tabOf().name)}</a><b>${esc(f.n)}</b><span>${f.f.length} 个</span>`;
+    const ls=list();
+    html=ls.map((l,i)=>tile(l,i,true)).join('');
     if(editing)html+=`<button class="tile add" id="addbtn"><b>+</b>添加网站</button>`;
-    else if(!t.links.length)html='<p class="empty">这里还没有网站，点下方「编辑网站」添加</p>';
+    else if(!ls.length)html='<p class="empty">这里还没有网站，点下方「编辑网站」添加</p>';
   }
   $('grid').innerHTML=html;
 }
-function route(){const h=location.hash.slice(1);cur=D.tabs.some(t=>t.id===h)?h:D.tabs[0].id;render()}
+function route(){
+  const h=location.hash.slice(1);fold=-1;cur=D.tabs[0].id;
+  if(D.tabs.some(t=>t.id===h))cur=h;
+  else D.tabs.forEach(t=>t.links.forEach((l,i)=>{if(l.f&&l.id===h){cur=t.id;fold=i}}));
+  render();
+}
 window.addEventListener('hashchange',route);
 
 $('eng').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;eng=+b.dataset.e;render();$('q').focus()});
@@ -151,17 +179,17 @@ function change(fn){hist.push(JSON.stringify(D));fn();dirty=true;$('undo').hidde
 $('undo').addEventListener('click',()=>{const p=hist.pop();if(p){D=JSON.parse(p);dirty=true;render()}if(!hist.length)$('undo').hidden=true});
 $('grid').addEventListener('click',e=>{
   const d=e.target.closest('.del');
-  if(d){e.preventDefault();e.stopPropagation();change(()=>D.tabs[d.dataset.t].links.splice(+d.dataset.i,1));return}
+  if(d){e.preventDefault();e.stopPropagation();change(()=>list().splice(+d.dataset.i,1));return}
   if(e.target.closest('#addbtn')){$('an').value='';$('au').value='';$('ae').textContent='';$('dlg').showModal();return}
-  if(editing&&e.target.closest('.tile'))e.preventDefault();
+  const a=e.target.closest('.tile');
+  if(editing&&a&&!(a.getAttribute('href')||'').startsWith('#'))e.preventDefault();
 });
 $('af').addEventListener('submit',e=>{
   if(e.submitter&&e.submitter.value==='cancel')return;
   const n=$('an').value.trim();let u=$('au').value.trim();
   if(!/^https?:\/\//i.test(u))u='https://'+u;
   try{new URL(u)}catch(x){e.preventDefault();$('ae').textContent='网址格式不对';return}
-  const ti=D.tabs.findIndex(t=>t.id===cur);
-  change(()=>D.tabs[ti].links.push({n,u}));
+  change(()=>list().push({n,u}));
 });
 
 function buildDoc(){
