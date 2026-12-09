@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我的主页</title>
+<meta name="claude:search" content="一个科技感的个人主页导航页，按生活（AI 工具）、学习、工作三个分区收藏常用网站。页面顶部有实时时钟、问候语、站内搜索和一张网站轨道图，深色网格背景配三种分区色。可进入编辑模式添加、删除网站和分组，改动可保存并导出为新网页。类似浏览器起始页、书签导航页。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap">
+<style id="css">
+/* VOICE everyday, a personal start page with a calm technical edge
+   IDEA a mission-control console: each section is a channel with its own signal colour
+   PICTURE an orbit diagram, every saved site a dot circling its section's ring, plus a large live clock
+   COLOUR graphite night ground with faint grid; coral for 生活/AI, electric blue for 学习, jade for 工作
+   TYPE Space Grotesk for figures and latin, Noto Sans SC for Chinese
+   LAYOUT laptop: console header (clock left, orbit right), three channel columns below; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#f3f5f9,#070a10);--panel:light-dark(#ffffff,#0e131b);--line:light-dark(#dbe1ea,#1b2330);--ink:light-dark(#0b0f17,#e6ecf5);--mute:light-dark(#566173,#8794a8);--life:light-dark(#e0472a,#ff6b4f);--study:light-dark(#2c57e6,#6a8dff);--work:light-dark(#08936f,#22d6a5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Space Grotesk","Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+button,input{font:inherit;color:inherit}
+.band{padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:40px 40px;background-position:-1px -1px;border-bottom:1px solid var(--line)}
+.top{background-color:var(--bg)}
+nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-block:18px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;margin-right:auto}
+.brand svg{width:28px;height:28px}
+.btn{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:500}
+.btn:hover{border-color:var(--mute)}
+.btn:focus-visible,.ln:focus-visible,input:focus-visible{outline:2px solid var(--study);outline-offset:2px}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn[hidden]{display:none}
+#status{font-size:13px;color:var(--mute)}
+.hero{display:grid;gap:28px;padding-block:clamp(12px,3vw,36px) clamp(28px,4vw,52px);align-items:center}
+@media(min-width:760px){.hero{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}}
+.hi{font-size:clamp(20px,2.4vw,26px);font-weight:500;color:var(--mute);margin:0}
+.clock{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:clamp(56px,10vw,112px);line-height:1;letter-spacing:-.03em;margin:6px 0 4px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.clock span{color:var(--mute);font-weight:500}
+.date{color:var(--mute);margin:0 0 22px}
+.search{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px 6px 6px 16px;max-width:560px}
+.search svg{width:20px;height:20px;flex:none;color:var(--mute)}
+.search input{flex:1;border:0;background:transparent;font-size:16px;min-height:44px;outline:none}
+.go{flex:none;display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;background:var(--ink);color:var(--bg);text-decoration:none;font-size:14px;font-weight:500;white-space:nowrap}
+.go[hidden]{display:none}
+.orbit{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:14px}
+.fig{position:relative;min-height:300px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;font-size:14px;color:var(--mute);padding-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:6px}
+.legend b{color:var(--ink);font-weight:500;margin-left:4px}
+.spin{animation:spin linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+main{padding-block:clamp(24px,3.5vw,48px)}
+.secs{display:grid;gap:20px}
+@media(min-width:1050px){.secs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.sec{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.sec>header{display:flex;align-items:baseline;gap:12px;padding:18px 20px 16px;background:color-mix(in srgb,var(--c) 13%,transparent);border-bottom:1px solid color-mix(in srgb,var(--c) 35%,transparent)}
+.sec h2{margin:0;font-size:clamp(24px,2.6vw,32px);line-height:1.05;letter-spacing:-.02em;color:var(--c)}
+.sec header p{margin:0;color:var(--mute);font-size:14px;flex:1}
+.cnt{font-size:14px;color:var(--mute);white-space:nowrap}
+.grp{padding:16px 20px 4px}
+.grp h3{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:14px;font-weight:500;color:var(--mute)}
+.grp h3::after{content:"";flex:1;height:1px;background:var(--line)}
+.links{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px;margin-bottom:12px}
+.ln{position:relative;display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;border:1px solid var(--line);text-decoration:none;background:var(--bg);transition:border-color .15s,transform .15s}
+.ln:hover{border-color:var(--c);transform:translateY(-1px)}
+.bd{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c);font-weight:700;font-size:15px}
+.tx{display:grid;line-height:1.25}
+.tx b{font-weight:500;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx small{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.del,.gdel{display:none;place-items:center;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-size:16px;line-height:1;color:var(--mute)}
+.del{position:absolute;top:-8px;right:-8px}
+.del:hover,.gdel:hover{color:var(--life);border-color:var(--life)}
+.editing .del,.editing .gdel{display:grid}
+.ln.hide,.grp.hide{display:none}
+.add,.addg{display:none;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.editing .add,.editing .addg{display:flex}
+.add input,.addg input{flex:1 1 120px;min-height:44px;font-size:16px;padding:0 12px;border-radius:10px;border:1px dashed var(--line);background:var(--bg)}
+.add .btn,.addg .btn{border-color:var(--c);color:var(--c)}
+.addg{padding:4px 20px 18px;margin:0}
+.empty{color:var(--mute);font-size:14px;margin:0 0 12px}
+.none{display:none;text-align:center;color:var(--mute);padding:30px 0}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px;padding-block:22px}
+@media(max-width:600px){.links{grid-template-columns:repeat(2,minmax(0,1fr))}.fig{min-height:240px}.brand{font-size:16px}}
+</style></head><body><div id="app">
+<header class="top band"><div class="wrap">
+<nav>
+<div class="brand"><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12" fill="none" stroke="var(--study)" stroke-width="2"/><circle cx="14" cy="14" r="6.5" fill="none" stroke="var(--work)" stroke-width="2"/><circle cx="24" cy="9" r="3" fill="var(--life)"/></svg>我的主页</div>
+<span id="status"></span>
+<button class="btn" id="undo" hidden>撤销</button>
+<button class="btn" id="dl" hidden title="把改动做成新网页文件，上传后换电脑也能看到">下载新版网页</button>
+<button class="btn pri" id="edit">编辑</button>
+</nav>
+<div class="hero">
+<div>
+<p class="hi" id="hi">你好</p>
+<div class="clock" id="clock">--:--<span>:--</span></div>
+<p class="date" id="date"></p>
+<label class="search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="搜索收藏的网站，或输入关键词上网搜" autocomplete="off"><a class="go" id="go" target="_blank" rel="noopener" hidden>百度一下</a></label>
+</div>
+<div class="orbit"><div class="fig"><svg id="orb" role="img" aria-label="网站轨道图"></svg></div><div class="legend" id="legend"></div></div>
+</div>
+</div></header>
+<main class="band"><div class="wrap"><div class="secs" id="secs"></div><p class="none" id="none">没有找到匹配的网站</p></div></main>
+<footer class="band"><div class="wrap">点右上角「编辑」可以添加或删除网站和分组，点「完成」后保存在这台电脑；再点「下载新版网页」上传到网站，换电脑也能看到。</div></footer>
+</div>
+<script id="data" type="application/json">{"sections":[
+{"id":"life","name":"生活","sub":"AI 助手与创作","groups":[
+{"name":"国内 AI","links":[{"n":"DeepSeek","u":"https://chat.deepseek.com"},{"n":"豆包","u":"https://www.doubao.com"},{"n":"Kimi","u":"https://www.kimi.com"},{"n":"通义","u":"https://www.tongyi.com"},{"n":"腾讯元宝","u":"https://yuanbao.tencent.com"},{"n":"文心一言","u":"https://yiyan.baidu.com"},{"n":"智谱清言","u":"https://chatglm.cn"}]},
+{"name":"国外 AI","links":[{"n":"Claude","u":"https://claude.ai"},{"n":"ChatGPT","u":"https://chatgpt.com"},{"n":"Gemini","u":"https://gemini.google.com"},{"n":"Perplexity","u":"https://www.perplexity.ai"}]},
+{"name":"AI 搜索与创作","links":[{"n":"秘塔AI搜索","u":"https://metaso.cn"},{"n":"即梦","u":"https://jimeng.jianying.com"},{"n":"可灵","u":"https://klingai.com"},{"n":"Suno","u":"https://suno.com"}]}]},
+{"id":"study","name":"学习","sub":"课程、资料与工具","groups":[
+{"name":"在线课程","links":[{"n":"中国大学MOOC","u":"https://www.icourse163.org"},{"n":"学堂在线","u":"https://www.xuetangx.com"},{"n":"哔哩哔哩","u":"https://www.bilibili.com"},{"n":"国家智慧教育平台","u":"https://www.smartedu.cn"}]},
+{"name":"财会学习","links":[{"n":"中华会计网校","u":"https://www.chinaacc.com"},{"n":"全国会计资格评价网","u":"https://kzp.mof.gov.cn"}]},
+{"name":"资料与工具","links":[{"n":"知乎","u":"https://www.zhihu.com"},{"n":"中国知网","u":"https://www.cnki.net"},{"n":"微信读书","u":"https://weread.qq.com"},{"n":"有道翻译","u":"https://fanyi.youdao.com"},{"n":"DeepL","u":"https://www.deepl.com"}]}]},
+{"id":"work","name":"工作","sub":"财税、查询与办公","groups":[
+{"name":"财税","links":[{"n":"国家税务总局","u":"https://www.chinatax.gov.cn"},{"n":"电子税务局","u":"https://etax.chinatax.gov.cn"},{"n":"发票查验","u":"https://inv-veri.chinatax.gov.cn"}]},
+{"name":"企业与案件查询","links":[{"n":"企业信用公示","u":"https://www.gsxt.gov.cn"},{"n":"企查查","u":"https://www.qcc.com"},{"n":"天眼查","u":"https://www.tianyancha.com"},{"n":"裁判文书网","u":"https://wenshu.court.gov.cn"}]},
+{"name":"办公","links":[{"n":"腾讯文档","u":"https://docs.qq.com"},{"n":"金山文档","u":"https://www.kdocs.cn"},{"n":"QQ邮箱","u":"https://mail.qq.com"},{"n":"百度网盘","u":"https://pan.baidu.com"}]}]}
+]}</script>
+<script id="main">
+{
+const $=id=>document.getElementById(id);
+const SNAP={app:$('app').innerHTML,css:$('css').outerHTML,main:$('main').outerHTML};
+const HEAD=document.head.querySelector('meta[name="claude:search"]').outerHTML;
+const KEY='mypage-data-v1';
+let D=JSON.parse($('data').textContent);
+try{const s=localStorage.getItem(KEY);if(s)D=JSON.parse(s)}catch(e){}
+let editing=false,dirty=false,hist=[];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return u}};
+const safe=u=>/^https?:\/\//i.test(u)?u:'#';
+const total=()=>D.sections.reduce((a,s)=>a+s.groups.reduce((b,g)=>b+g.links.length,0),0);
+const cnt=s=>s.groups.reduce((b,g)=>b+g.links.length,0);
+
+function render(){
+  $('secs').innerHTML=D.sections.map((s,si)=>`<section class="sec" style="--c:var(--${esc(s.id)})">
+<header><h2>${esc(s.name)}</h2><p>${esc(s.sub||'')}</p><span class="cnt">${cnt(s)} 个</span></header>
+${s.groups.map((g,gi)=>`<div class="grp" data-s="${si}" data-g="${gi}"><h3>${esc(g.name)}<button class="gdel" data-s="${si}" data-g="${gi}" title="删除分组" aria-label="删除分组 ${esc(g.name)}">×</button></h3>
+<div class="links">${g.links.map((l,li)=>`<a class="ln" href="${esc(safe(l.u))}" target="_blank" rel="noopener" data-k="${esc((l.n+' '+l.u).toLowerCase())}"><span class="bd">${esc([...l.n][0]||'?')}</span><span class="tx"><b>${esc(l.n)}</b><small>${esc(host(l.u))}</small></span><button class="del" data-s="${si}" data-g="${gi}" data-i="${li}" aria-label="删除 ${esc(l.n)}">×</button></a>`).join('')}</div>
+${g.links.length?'':'<p class="empty">这个分组还没有网站</p>'}
+<form class="add" data-s="${si}" data-g="${gi}"><input name="n" placeholder="网站名称" required><input name="u" placeholder="网址，如 www.example.com" required><button class="btn">添加</button></form></div>`).join('')}
+<form class="addg" data-s="${si}"><input name="g" placeholder="新分组名称" required><button class="btn">新建分组</button></form>
+</section>`).join('');
+  $('legend').innerHTML=D.sections.map(s=>`<span style="--c:var(--${esc(s.id)})"><i></i>${esc(s.name)}<b>${cnt(s)}</b></span>`).join('');
+  filter();draw();
+}
+
+const s=$('orb');
+function draw(){
+  const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+  const cx=W/2,cy=H/2,R=Math.min(W,H)/2-14,n=D.sections.length;
+  const ring=(sec,k)=>{
+    const r=R*(0.42+0.58*k/Math.max(1,n-1)),c=`var(--${esc(sec.id)})`,links=sec.groups.flatMap(g=>g.links),dur=40+k*25;
+    const dots=links.map((l,i)=>{const a=i/links.length*Math.PI*2+k;return `<circle cx="${(cx+r*Math.cos(a)).toFixed(1)}" cy="${(cy+r*Math.sin(a)).toFixed(1)}" r="${R>110?5:4}" fill="${c}"><title>${esc(l.n)}</title></circle>`}).join('');
+    return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${c}" stroke-opacity=".4" stroke-dasharray="2 5"/><g class="spin" style="transform-origin:${cx}px ${cy}px;animation-duration:${dur}s;${k%2?'animation-direction:reverse':''}">${dots}</g>`;
+  };
+  s.innerHTML=`<circle cx="${cx}" cy="${cy}" r="${R*0.3}" fill="var(--bg)" stroke="var(--line)"/>`+D.sections.map(ring).join('')+
+  `<text x="${cx}" y="${cy+4}" text-anchor="middle" font-size="${Math.max(26,R*0.2).toFixed(0)}" font-weight="700" fill="var(--ink)" font-family="Space Grotesk,sans-serif">${total()}</text><text x="${cx}" y="${cy+R*0.13+6}" text-anchor="middle" font-size="13" fill="var(--mute)">个网站</text>`;
+}
+const ro=new ResizeObserver(draw);ro.observe(s);
+
+function filter(){
+  const q=$('q').value.trim().toLowerCase();let shown=0;
+  document.querySelectorAll('.grp').forEach(g=>{let m=0;g.querySelectorAll('.ln').forEach(a=>{const ok=!q||a.dataset.k.includes(q);a.classList.toggle('hide',!ok);if(ok)m++});shown+=m;g.classList.toggle('hide',!!q&&!m)});
+  $('none').style.display=q&&!shown?'block':'none';
+  const go=$('go');go.hidden=!q;if(q)go.href='https://www.baidu.com/s?wd='+encodeURIComponent($('q').value.trim());
+}
+$('q').addEventListener('input',filter);
+$('q').addEventListener('keydown',e=>{if(e.key==='Escape'){$('q').value='';filter()}});
+
+function change(fn){hist.push(JSON.stringify(D));if(hist.length>50)hist.shift();fn();dirty=true;$('undo').hidden=false;render()}
+$('undo').addEventListener('click',()=>{const p=hist.pop();if(p){D=JSON.parse(p);render()}if(!hist.length)$('undo').disabled=true});
+
+$('secs').addEventListener('click',e=>{
+  const d=e.target.closest('.del'),gd=e.target.closest('.gdel');
+  if(d){e.preventDefault();e.stopPropagation();change(()=>D.sections[d.dataset.s].groups[d.dataset.g].links.splice(+d.dataset.i,1));return}
+  if(gd){change(()=>D.sections[gd.dataset.s].groups.splice(+gd.dataset.g,1));return}
+  if(editing&&e.target.closest('.ln'))e.preventDefault();
+});
+$('secs').addEventListener('submit',e=>{
+  e.preventDefault();const f=e.target;
+  if(f.classList.contains('add')){
+    let n=f.n.value.trim(),u=f.u.value.trim();if(!n||!u)return;
+    if(!/^https?:\/\//i.test(u))u='https://'+u;
+    try{new URL(u)}catch(x){f.u.setCustomValidity('网址格式不对');f.u.reportValidity();f.u.setCustomValidity('');return}
+    change(()=>D.sections[f.dataset.s].groups[f.dataset.g].links.push({n,u}));
+  }else{
+    const g=f.g.value.trim();if(!g)return;change(()=>D.sections[f.dataset.s].groups.push({name:g,links:[]}));
+  }
+});
+
+function buildDoc(){
+  return '<!DOCTYPE html>\n<html lang="zh-CN"><head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>我的主页</title>\n'+HEAD+
+  '\n<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap">\n'+
+  SNAP.css+'</head><body><div id="app">'+SNAP.app+'</div>\n<script id="data" type="application/json">'+JSON.stringify(D).replace(/</g,'\\u003c')+'<\/script>\n'+SNAP.main+'\n</body></html>';
+}
+function save(){
+  if(!dirty)return;
+  const st=$('status');
+  try{localStorage.setItem(KEY,JSON.stringify(D));st.textContent='已保存在这台电脑'}catch(e){st.textContent='保存失败'}
+  $('dl').hidden=false;dirty=false;
+}
+$('dl').addEventListener('click',()=>{
+  const b=new Blob([buildDoc()],{type:'text/html'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(b);a.download='index.html';document.body.appendChild(a);a.click();a.remove();
+  $('status').textContent='已下载新版 index.html，上传后所有电脑都能看到';
+});
+$('edit').addEventListener('click',()=>{
+  editing=!editing;document.body.classList.toggle('editing',editing);
+  $('edit').textContent=editing?'完成':'编辑';
+  $('undo').hidden=!editing||!hist.length;$('undo').disabled=false;
+  if(!editing)save();
+});
+
+function tick(){
+  const d=new Date(),h=d.getHours(),p=x=>String(x).padStart(2,'0');
+  $('clock').innerHTML=`${p(h)}:${p(d.getMinutes())}<span>:${p(d.getSeconds())}</span>`;
+  $('date').textContent=`${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日 星期${'日一二三四五六'[d.getDay()]}`;
+  $('hi').textContent=h<5?'夜深了，早点休息':h<9?'早上好':h<12?'上午好':h<14?'中午好':h<18?'下午好':'晚上好';
+}
+tick();setInterval(tick,1000);
+render();
+try{if(localStorage.getItem(KEY))$('dl').hidden=false}catch(e){}
+}
+</script>
+</body></html>
