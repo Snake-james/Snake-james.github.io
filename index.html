@@ -99,7 +99,7 @@ dialog .row{display:flex;justify-content:flex-end;gap:10px;margin-top:6px}
 <div class="crumb" id="crumb" hidden></div>
 <div class="grid" id="grid"></div>
 <footer>
-<div class="bar"><button class="fab" id="edit">编辑网站</button><button class="fab" id="undo" hidden>撤销</button><button class="fab" id="dl" hidden>下载新版网页</button></div>
+<div class="bar"><button class="fab" id="edit" hidden>编辑网站</button><button class="fab" id="undo" hidden>撤销</button><button class="fab" id="dl" hidden>下载新版网页</button></div>
 <div id="status"></div>
 <div>© <span id="yr"></span> Snake个人网站</div>
 </footer>
@@ -159,7 +159,7 @@ function render(){
     if(f)cr.innerHTML=`<a href="#${esc(tabOf().id)}">‹ 返回${esc(tabOf().name)}</a><b>${esc(f.n)}</b><span>${f.f.length} 个</span>`;
     const ls=list();
     html=ls.map((l,i)=>tile(l,i,true)).join('');
-    if(!editing&&!ls.length)html='<p class="empty">这里还没有网站，点下方「编辑网站」添加</p>';
+    if(!editing&&!ls.length)html='<p class="empty">这里还没有网站</p>';
   }
   $('grid').innerHTML=html;
 }
