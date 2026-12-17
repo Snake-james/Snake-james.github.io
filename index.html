@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>我的导航</title>
+<title>Snake个人网站</title>
 <meta name="claude:search" content="个人导航页，星空和山峦夜景背景，顶部按工作、AI、学习、个人工具、日常网站切换分区，工作里的银行图标点开后显示各家银行，中间是可切换百度、Bing、Google 和站内的搜索框，下面是毛玻璃图标格子。可编辑添加或删除网站，并导出新版网页。类似浏览器起始页、书签导航站。">
 <style id="css">
 /* VOICE everyday start page, quiet and atmospheric
@@ -101,7 +101,7 @@ dialog .row{display:flex;justify-content:flex-end;gap:10px;margin-top:6px}
 <footer>
 <div class="bar"><button class="fab" id="edit">编辑网站</button><button class="fab" id="undo" hidden>撤销</button><button class="fab" id="dl" hidden>下载新版网页</button></div>
 <div id="status"></div>
-<div>© <span id="yr"></span> 我的导航</div>
+<div>© <span id="yr"></span> Snake个人网站</div>
 </footer>
 </div>
 <dialog id="dlg"><form id="af" method="dialog"><h3>添加网站</h3>
@@ -159,8 +159,7 @@ function render(){
     if(f)cr.innerHTML=`<a href="#${esc(tabOf().id)}">‹ 返回${esc(tabOf().name)}</a><b>${esc(f.n)}</b><span>${f.f.length} 个</span>`;
     const ls=list();
     html=ls.map((l,i)=>tile(l,i,true)).join('');
-    if(editing)html+=`<button class="tile add" id="addbtn"><b>+</b>添加网站</button>`;
-    else if(!ls.length)html='<p class="empty">这里还没有网站，点下方「编辑网站」添加</p>';
+    if(!editing&&!ls.length)html='<p class="empty">这里还没有网站，点下方「编辑网站」添加</p>';
   }
   $('grid').innerHTML=html;
 }
@@ -194,13 +193,13 @@ $('af').addEventListener('submit',e=>{
 });
 
 function buildDoc(){
-  return '<!DOCTYPE html>\n<html lang="zh-CN"><head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>我的导航</title>\n'+document.head.querySelector('meta[name="claude:search"]').outerHTML+'\n'+
+  return '<!DOCTYPE html>\n<html lang="zh-CN"><head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>Snake个人网站</title>\n'+document.head.querySelector('meta[name="claude:search"]').outerHTML+'\n'+
   SNAP.css+'</head><body><div id="app">'+SNAP.app+'</div>\n<script id="data" type="application/json">'+JSON.stringify(D).replace(/</g,'\\u003c')+'<\/script>\n'+SNAP.main+'\n</body></html>';
 }
 $('edit').addEventListener('click',()=>{
   editing=!editing;document.body.classList.toggle('editing',editing);
   $('edit').textContent=editing?'完成':'编辑网站';
-  if(editing){$('status').textContent='点 × 删除，点「+」添加到当前分区';if(eng===3){eng=0;$('q').value=''}}
+  if(editing){$('status').textContent='点 × 删除';if(eng===3){eng=0;$('q').value=''}}
   else{$('undo').hidden=true;hist=[];
     if(dirty){try{localStorage.setItem(KEY,JSON.stringify(D));$('status').textContent='已保存在这台电脑。点「下载新版网页」上传后，所有电脑都能看到'}catch(x){$('status').textContent='保存失败'}$('dl').hidden=false;dirty=false}
     else $('status').textContent='';}
